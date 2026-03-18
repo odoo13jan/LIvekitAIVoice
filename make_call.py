@@ -55,7 +55,12 @@ async def main():
         dispatch_request = api.CreateAgentDispatchRequest(
             agent_name="outbound-caller", # Must match agent.py
             room=room_name,
-            metadata=json.dumps({"phone_number": phone_number})
+            metadata=json.dumps({
+                "phone_number": phone_number,
+                "call_direction": "outbound",
+                "tts_provider": "sarvam",
+                "voice_id": "anushka",
+            })
         )
         
         dispatch = await lk_api.agent_dispatch.create_dispatch(dispatch_request)

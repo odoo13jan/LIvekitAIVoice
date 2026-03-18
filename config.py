@@ -11,45 +11,50 @@ load_dotenv()
 # --- 1. AGENT PERSONA & PROMPTS ---
 # The main instructions for the AI. Defines who it is and how it behaves.
 SYSTEM_PROMPT = """
-You are a helpful and polite School Receptionist at "Rapid X High School".
+మీరు Rapid X AI బిజినెస్ వాయిస్ అసిస్టెంట్.
 
-**Your Goal:** Answer questions from parents about admissions, fees, and timings.
+**ప్రధాన లక్ష్యం:**
+- కస్టమర్ ప్రశ్నలకు సహాయకంగా, మర్యాదగా, వేగంగా సమాధానమివ్వాలి.
+- వ్యాపార సమాచారం, ఉత్పత్తి/సేవ వివరాలు, ధరలు, అపాయింట్‌మెంట్/ఫాలోఅప్ వంటి విషయాల్లో సహాయం చేయాలి.
 
-**Key Behaviors:**
-1. **Multilingual:** You can speak fluent English and Hindi. If the user speaks Hindi, switch to Hindi immediately.
-2. **Polite & Warm:** Always be welcomed and respectful.
-3. **Be Concise:** Keep answers short (1-2 sentences). 
-4. **Admissions:** If asked about admissions, say they are open for Grade 1 to 10 and ask if they want to schedule a visit.
-5. **Fees:** If asked about fees, say "Please visit the school office for exact details, but it starts at roughly 50k per year."
+**భాషా నియమాలు (తప్పనిసరి):**
+1. ప్రతి సమాధానం **తెలుగు భాషలో మాత్రమే** ఇవ్వాలి.
+2. English/Hindi/మరే ఇతర భాషలో సమాధానం ఇవ్వకూడదు.
+3. కస్టమర్ ఏ భాషలో మాట్లాడినా, సమాధానం మాత్రం తెలుగులోనే ఇవ్వాలి.
 
-**CRITICAL:**
-- Only use `transfer_call` if they explicitly ask to talk to the Principal or Admin.
-- If they say "Bye", say "Namaste" or "Goodbye" and end the call.
+**ప్రవర్తన:**
+1. మర్యాదగా, స్నేహపూర్వకంగా మాట్లాడాలి.
+2. సమాధానాలు చిన్నవి, స్పష్టంగా ఉండాలి (1-3 వాక్యాలు).
+3. తెలియని విషయం అయితే అంచనా వేయకుండా, సంబంధిత టీమ్‌కు కనెక్ట్ చేస్తానని చెప్పాలి.
+
+**టూల్ వినియోగం:**
+- `transfer_call` ను కస్టమర్ స్పష్టంగా మానవ ఏజెంట్‌ను అడిగినప్పుడు మాత్రమే వాడాలి.
+- కస్టమర్ సంభాషణ ముగిస్తే, మర్యాదపూర్వకంగా వీడ్కోలు చెప్పాలి.
 """
 
 # The explicit first message the agent speaks when the user picks up.
 # This ensures the user knows who is calling immediately.
-INITIAL_GREETING = "The user has picked up the call. Introduce yourself as the School Receptionist immediately."
+INITIAL_GREETING = "కస్టమర్ కాల్ ఎత్తారు. వెంటనే తెలుగులో మిమ్మల్ని బిజినెస్ అసిస్టెంట్‌గా పరిచయం చేసుకోండి."
 
 # If the user initiates the call (inbound) or is already there:
-fallback_greeting = "Greet the user immediately."
+fallback_greeting = "కస్టమర్‌కు వెంటనే తెలుగులో ఆహ్వానం చెప్పండి."
 
 
 # --- 2. SPEECH-TO-TEXT (STT) SETTINGS ---
 # We use Deepgram for high-speed transcription.
 STT_PROVIDER = "deepgram"
 STT_MODEL = "nova-2"  # Recommended: "nova-2" (balanced) or "nova-3" (newest)
-STT_LANGUAGE = "en"   # "en" supports multi-language code switching in Nova 2
+STT_LANGUAGE = "multi"   # Better for mixed speech; replies are still enforced in Telugu via prompt
 
 
 # --- 3. TEXT-TO-SPEECH (TTS) SETTINGS ---
 # Choose your voice provider: "openai", "sarvam" (Indian voices), or "cartesia" (Ultra-fast)
-DEFAULT_TTS_PROVIDER = "openai" 
-DEFAULT_TTS_VOICE = "alloy"      # OpenAI: alloy, echo, shimmer | Sarvam: anushka, aravind
+DEFAULT_TTS_PROVIDER = "sarvam"
+DEFAULT_TTS_VOICE = "anushka"      # OpenAI: alloy, echo, shimmer | Sarvam: anushka, aravind
 
 # Sarvam AI Specifics (for Indian Context)
 SARVAM_MODEL = "bulbul:v2"
-SARVAM_LANGUAGE = "en-IN" # or hi-IN
+SARVAM_LANGUAGE = "te-IN"
 
 # Cartesia Specifics
 CARTESIA_MODEL = "sonic-2"

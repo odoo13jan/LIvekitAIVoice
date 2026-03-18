@@ -19,7 +19,7 @@ from livekit.plugins import (
     sarvam,
 )
 from livekit.agents import llm
-from typing import Annotated, Optional
+from typing import Optional
 
 # Load environment variables
 load_dotenv(".env")
@@ -168,11 +168,29 @@ class OutboundAssistant(Agent):
     An AI agent tailored for outbound calls.
     Attempts to be helpful and concise.
     """
-    def __init__(self, tools: list) -> None:
+    def __init__(self, tools: list, instructions: str) -> None:
         super().__init__(
-            instructions=config.SYSTEM_PROMPT,
+            instructions=instructions,
             tools=tools,
         )
+
+
+def _build_agent_instructions(config_dict: dict) -> str:
+    """
+    Build final instructions from base SYSTEM_PROMPT + optional campaign context.
+    """
+    base = config.SYSTEM_PROMPT.strip()
+    campaign_prompt = (config_dict.get("user_prompt") or "").strip()
+
+    if campaign_prompt:
+        return (
+            f"{base}\n\n"
+            "### ప్రస్తుత క్యాంపైన్ కాంటెక్స్ట్\n"
+            f"{campaign_prompt}\n\n"
+            "పై క్యాంపైన్ కాంటెక్స్ట్‌ను అనుసరించి సమాధానాలు ఇవ్వండి. "
+            "అయినా ప్రతి సమాధానం తెలుగులో మాత్రమే ఉండాలి."
+        )
+    return base
 
 
 
@@ -214,19 +232,21 @@ async def entrypoint(ctx: agents.JobContext):
 
     # Initialize function context
     fnc_ctx = TransferFunctions(ctx, phone_number)
+    agent_instructions = _build_agent_instructions(config_dict)
+    call_direction = (config_dict.get("call_direction") or "auto").lower()
 
     # Initialize the Agent Session with plugins
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=deepgram.STT(model=config.STT_MODEL, language=config.STT_LANGUAGE), 
         llm=_build_llm(config_dict.get("model_provider")),
-        tts=_build_tts(config_dict.get("model_provider"), config_dict.get("voice_id")),
+        tts=_build_tts(config_dict.get("tts_provider"), config_dict.get("voice_id")),
     )
 
     # Start the session
     await session.start(
         room=ctx.room,
-        agent=OutboundAssistant(tools=list(fnc_ctx.function_tools.values())),
+        agent=OutboundAssistant(tools=list(fnc_ctx.function_tools.values()), instructions=agent_instructions),
         room_input_options=RoomInputOptions(
             noise_cancellation=noise_cancellation.BVCTelephony(),
             close_on_disconnect=True, # Close room when agent disconnects
@@ -238,7 +258,9 @@ async def entrypoint(ctx: agents.JobContext):
     # 2. Check if a SIP participant is already in the room (Dashboard dispatch case).
     
     should_dial = False
-    if phone_number:
+    if call_direction == "inbound":
+        logger.info("Inbound mode detected from metadata. Skipping dial-out.")
+    elif phone_number:
         # Check if any remote participant looks like our user (sip_PHONE)
         user_already_here = False
         for p in ctx.room.remote_participants.values():

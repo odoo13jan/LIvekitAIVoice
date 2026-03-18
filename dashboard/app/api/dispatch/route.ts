@@ -43,7 +43,9 @@ export async function POST(request: Request) {
             phone_number: phoneNumber,
             user_prompt: prompt || "",
             model_provider: modelProvider || "openai",
-            voice_id: voice || "alloy"
+            tts_provider: ["anushka", "aravind", "amartya", "dhruv"].includes(voice) ? "sarvam" : "openai",
+            voice_id: voice || "anushka",
+            call_direction: "outbound",
         });
 
         const info = await sipClient.createSipParticipant(

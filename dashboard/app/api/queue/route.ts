@@ -26,7 +26,10 @@ export async function POST(request: Request) {
 
                 const metadata = JSON.stringify({
                     phone_number: phoneNumber,
-                    user_prompt: prompt || ""
+                    user_prompt: prompt || "",
+                    tts_provider: "sarvam",
+                    voice_id: "anushka",
+                    call_direction: "outbound",
                 });
 
                 await roomService.createRoom({

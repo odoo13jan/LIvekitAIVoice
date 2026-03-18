@@ -63,6 +63,10 @@ python make_call.py --to +91XXXXXXXXXX
 ```
 *Note: The number must include the country code (e.g., +1 or +91).*
 
+### 3. Inbound-Compatible Behavior
+- If call metadata includes `"call_direction": "inbound"`, the agent will **not dial out** and will directly greet/respond.
+- Without metadata, inbound calls are still handled by fallback greeting flow when a user is already in the room.
+
 ---
 
 ## 🔧 Troubleshooting Guide
